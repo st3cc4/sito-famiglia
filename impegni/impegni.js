@@ -69,7 +69,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const oraInizioInput = document.getElementById("oraInizio");
     const oraFineInput = document.getElementById("oraFine");
 
-    // Quando si tocca un input del form, assicuriamoci che resti visibile sopra la tastiera
     if (formImpegno) {
         formImpegno.querySelectorAll("input").forEach(inp => {
             inp.addEventListener("focus", () => {
@@ -395,10 +394,13 @@ async function caricaImpegniMese() {
         }
 
         let giornoCont = 1;
-        while (giorniGriglia.length % 7 !== 0 || giorniGriglia.length < 35) {
+        while (giorniGriglia.length % 7 !== 0) {
             const d = new Date(anno, mese + 1, giornoCont++);
             giorniGriglia.push({ dataObj: d, isCurrentMonth: false });
         }
+
+        const numSettimane = Math.max(4, Math.ceil(giorniGriglia.length / 7));
+        container.style.setProperty("--num-settimane", String(numSettimane));
 
         const utentiSnap = await getDocs(collection(db, "utenti"));
         const mappaColori = {};
