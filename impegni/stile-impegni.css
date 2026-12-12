@@ -19,7 +19,8 @@ html, body {
     max-width: 1000px;
     margin: 0 auto;
     width: 100%;
-    height: calc(100vh - 20px);
+    min-height: 100%;
+    height: auto;
 }
 
 /* BARRA NAVIGAZIONE MESE FISSA IN ALTO */
@@ -61,17 +62,16 @@ html, body {
     text-transform: capitalize;
 }
 
-/* GRIGLIA MENSILE CHE OCCUPA TUTTA LA PAGINA */
+/* GRIGLIA MENSILE ADATTIVA ALL'ALTEZZA */
 .days-container {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: 26px repeat(6, 1fr);
+    grid-template-rows: 28px repeat(var(--num-settimane, 5), minmax(76px, 1fr));
     gap: 3px;
     background: #e2e8f0;
     padding: 3px;
     border-radius: 8px;
     flex-grow: 1;
-    height: 100%;
 }
 
 /* INTESTAZIONE GIORNI DELLA SETTIMANA */
@@ -104,6 +104,7 @@ html, body {
     overflow: hidden;
     cursor: pointer;
     transition: background-color 0.15s;
+    min-height: 76px;
 }
 
 .calendar-cell:hover {
