@@ -4,6 +4,11 @@ import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://
 let currentDate = new Date();
 let impegnoSelezionatoCorrente = null;
 
+function primaLetteraMaiuscola(testo) {
+    if (!testo) return '';
+    return testo.replace(/^(\s*)(\S)/, (_, spazi, prima) => spazi + prima.toLocaleUpperCase('it-IT'));
+}
+
 function gestisciAdattamentoTastiera() {
     const overlays = document.querySelectorAll(".modal-overlay.active");
     if (!overlays.length) return;
@@ -75,8 +80,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     const closeFormBtn = document.getElementById("close-modal-btn");
     const cancelFormBtn = document.getElementById("cancel-modal-btn");
     const formImpegno = document.getElementById("form-impegno");
+    const titoloInput = document.getElementById("titolo");
     const oraInizioInput = document.getElementById("oraInizio");
     const oraFineInput = document.getElementById("oraFine");
+
+    // Prima lettera automaticamente in maiuscolo mentre si digita il titolo
+    if (titoloInput) {
+        titoloInput.addEventListener("input", () => {
+            const valoreAttuale = titoloInput.value;
+            const formattato = primaLetteraMaiuscola(valoreAttuale);
+            if (formattato !== valoreAttuale) {
+                const posStart = titoloInput.selectionStart;
+                const posEnd = titoloInput.selectionEnd;
+                titoloInput.value = formattato;
+                if (typeof posStart === "number" && typeof posEnd === "number") {
+                    titoloInput.setSelectionRange(posStart, posEnd);
+                }
+            }
+        });
+    }
 
     if (formImpegno) {
         formImpegno.querySelectorAll("input").forEach(inp => {
@@ -115,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (impegnoEdit) {
                     titoloModal.textContent = "Modifica Impegno";
                     idEditInput.value = impegnoEdit.id;
-                    document.getElementById("titolo").value = impegnoEdit.titolo || "";
+                    document.getElementById("titolo").value = primaLetteraMaiuscola(impegnoEdit.titolo || "");
                     document.getElementById("data").value = impegnoEdit.data || "";
                     document.getElementById("oraInizio").value = impegnoEdit.oraInizio || "";
                     document.getElementById("oraFine").value = impegnoEdit.oraFine || "";
@@ -156,7 +178,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (modalDet) {
             if (open && item) {
                 impegnoSelezionatoCorrente = item;
-                document.getElementById("det-titolo").textContent = item.titolo || "-";
+                document.getElementById("det-titolo").textContent = primaLetteraMaiuscola(item.titolo || "-");
                 document.getElementById("det-autore-inline").textContent = `(${capitalizza(item.creatore || 'Famiglia')})`;
                 document.getElementById("det-data").textContent = formattaDataEuropea(item.data);
                 document.getElementById("det-orario").textContent = `${item.oraInizio || '--:--'} - ${item.oraFine || '--:--'}`;
@@ -225,7 +247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             e.preventDefault();
 
             const idEdit = document.getElementById("impegno-id-edit").value;
-            const titolo = document.getElementById("titolo").value.trim();
+            const titolo = primaLetteraMaiuscola(document.getElementById("titolo").value.trim());
             const data = document.getElementById("data").value;
             const oraInizio = document.getElementById("oraInizio").value;
             const oraFine = document.getElementById("oraFine").value;
@@ -455,12 +477,13 @@ async function caricaImpegniMese() {
                 const creatoreGreco = item.creatore || 'Anonimo';
                 const coloreBase = mappaColori[creatoreGreco.toLowerCase()] || "#2563eb";
                 const coloreSfondoAlpha = hexToRgba(coloreBase, 0.25);
+                const titoloFormattato = primaLetteraMaiuscola(item.titolo || '');
 
                 const itemSerialized = encodeURIComponent(JSON.stringify(item));
 
                 htmlImpegni += `
-                    <div class="impegno-mini-card" style="background-color: ${coloreSfondoAlpha}; border-left-color: ${coloreBase};" onclick="event.stopPropagation(); window.apriDettaglioImpegno('${itemSerialized}')" title="${item.titolo}">
-                        <span class="impegno-titolo">${item.titolo}</span>
+                    <div class="impegno-mini-card" style="background-color: ${coloreSfondoAlpha}; border-left-color: ${coloreBase};" onclick="event.stopPropagation(); window.apriDettaglioImpegno('${itemSerialized}')" title="${titoloFormattato}">
+                        <span class="impegno-titolo">${titoloFormattato}</span>
                     </div>
                 `;
             });
