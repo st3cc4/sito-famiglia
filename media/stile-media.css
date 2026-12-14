@@ -243,15 +243,15 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    padding: 12px;
+    padding: 16px 22px;
 }
 
 .modal-content {
     background-color: #ffffff;
     border-radius: 12px;
-    padding: 16px;
-    width: 100%;
-    max-width: 420px;
+    padding: 14px;
+    width: auto;
+    max-width: 340px;
     max-height: 86vh;
     overflow-y: auto;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
@@ -262,6 +262,7 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
+    gap: 10px;
     font-size: 0.95rem;
 }
 
