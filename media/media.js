@@ -164,39 +164,41 @@ function apriModaleCaricamento(nomeUtente) {
         <div class="modal-overlay active" id="${modalId}">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3 style="margin: 0; font-size: 1rem;"><i class="fa-solid fa-cloud-arrow-up"></i> Carica Foto o Video</h3>
+                    <h3>Carica Foto o Video</h3>
                     <button class="btn-close-modal" id="btn-close-modal">&times;</button>
                 </div>
-                <form id="form-carica-media">
-                    <div class="form-group">
-                        <label>Scegli dalla memoria del telefono (anche più file)</label>
-                        <label for="media-file" class="file-upload-box">
-                            <div class="file-upload-icon"><i class="fa-solid fa-folder-open"></i></div>
-                            <div class="file-upload-text" id="media-file-label">Tocca qui per scegliere foto o video</div>
-                        </label>
-                        <input type="file" id="media-file" accept="image/*,video/*" multiple style="display: none;">
-                    </div>
-                    <div class="form-group">
-                        <label for="media-url">Oppure incolla URL Immagine / Video</label>
-                        <input type="url" id="media-url" placeholder="https://esempio.com/foto.jpg">
-                    </div>
-                    <div class="form-group">
-                        <label for="media-categoria">Categoria / Titolo</label>
-                        <input type="text" id="media-categoria" required placeholder="Es. Vacanze, Maya, Compleanno">
-                    </div>
-                    <div class="form-group">
-                        <label for="media-tipo">Tipo (se usi URL)</label>
-                        <select id="media-tipo">
-                            <option value="foto">Foto</option>
-                            <option value="video">Video</option>
-                        </select>
-                    </div>
-                    <div id="media-upload-status" style="font-size: 0.8rem; color: #2563eb; font-weight: 600; margin-bottom: 6px; display: none;"></div>
-                    <div class="modal-buttons" style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
-                        <button type="button" class="btn-modal cancel" id="btn-cancel-modal">Annulla</button>
-                        <button type="submit" class="btn-modal save" id="btn-submit-media">Carica</button>
-                    </div>
-                </form>
+                <div class="modal-body">
+                    <form id="form-carica-media" class="media-form-modal">
+                        <div class="form-group">
+                            <label>Scegli dalla memoria del telefono (anche più file)</label>
+                            <label for="media-file" class="file-upload-box">
+                                <div class="file-upload-icon"><i class="fa-solid fa-folder-open"></i></div>
+                                <div class="file-upload-text" id="media-file-label">Tocca qui per scegliere foto o video</div>
+                            </label>
+                            <input type="file" id="media-file" accept="image/*,video/*" multiple style="display: none;">
+                        </div>
+                        <div class="form-group">
+                            <label for="media-url">Oppure incolla URL Immagine / Video</label>
+                            <input type="url" id="media-url" placeholder="https://esempio.com/foto.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label for="media-categoria">Categoria / Titolo</label>
+                            <input type="text" id="media-categoria" required placeholder="Es. Vacanze, Maya, Compleanno">
+                        </div>
+                        <div class="form-group">
+                            <label for="media-tipo">Tipo (se usi URL)</label>
+                            <select id="media-tipo">
+                                <option value="foto">Foto</option>
+                                <option value="video">Video</option>
+                            </select>
+                        </div>
+                        <div id="media-upload-status" style="font-size: 0.82rem; color: #2563eb; font-weight: 700; display: none;"></div>
+                        <div class="modal-buttons">
+                            <button type="button" class="btn-modal cancel" id="btn-cancel-modal">Annulla</button>
+                            <button type="submit" class="btn-modal save" id="btn-submit-media">Carica</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     `;
@@ -314,10 +316,10 @@ function apriModaleVisualizzazione(mediaObj) {
         <div class="modal-overlay active" id="${modalId}">
             <div class="modal-content" style="max-width: 520px; text-align: center;">
                 <div class="modal-header">
-                    <h3 style="margin: 0; font-size: 0.95rem;">${mediaObj.categoria || 'Dettaglio'} (${mediaObj.creatore || 'Anonimo'})</h3>
+                    <h3>${mediaObj.categoria || 'Dettaglio'} (${mediaObj.creatore || 'Anonimo'})</h3>
                     <button class="btn-close-modal" id="btn-close-modal">&times;</button>
                 </div>
-                <div style="margin-top: 10px; display: flex; justify-content: center; align-items: center;">
+                <div class="modal-body" style="justify-content: center; align-items: center;">
                     ${contenutoHtml}
                 </div>
             </div>
