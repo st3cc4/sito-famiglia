@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const prevBtn = document.getElementById("prev-week-btn");
     const nextBtn = document.getElementById("next-week-btn");
+    const todayBtn = document.getElementById("today-week-btn");
 
     if (prevBtn) {
         prevBtn.addEventListener("click", async () => {
@@ -57,6 +58,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (nextBtn) {
         nextBtn.addEventListener("click", async () => {
             currentDate.setMonth(currentDate.getMonth() + 1);
+            await caricaImpegniMese();
+        });
+    }
+
+    if (todayBtn) {
+        todayBtn.addEventListener("click", async () => {
+            const oggi = new Date();
+            currentDate = new Date(oggi.getFullYear(), oggi.getMonth(), 1);
             await caricaImpegniMese();
         });
     }
@@ -358,6 +367,9 @@ async function caricaImpegniMese() {
         const anno = currentDate.getFullYear();
         const mese = currentDate.getMonth();
 
+        const oggi = new Date();
+        const oggiIso = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
+
         const nomeMese = currentDate.toLocaleDateString('it-IT', { month: 'long' });
         if (weekLabel) {
             weekLabel.textContent = capitalizza(nomeMese);
@@ -429,12 +441,13 @@ async function caricaImpegniMese() {
             const dd = String(d.getDate()).padStart(2, '0');
             const dataIso = `${yyyy}-${mm}-${dd}`;
             const isDomenica = d.getDay() === 0;
+            const isOggi = dataIso === oggiIso;
 
             const impegniDelGiorno = impegniPerData[dataIso] || [];
             impegniDelGiorno.sort((a, b) => (a.oraInizio || "").localeCompare(b.oraInizio || ""));
 
             const cell = document.createElement("div");
-            cell.className = `calendar-cell ${!itemGiorno.isCurrentMonth ? 'other-month' : ''} ${isDomenica ? 'domenica' : ''}`;
+            cell.className = `calendar-cell ${!itemGiorno.isCurrentMonth ? 'other-month' : ''} ${isDomenica ? 'domenica' : ''} ${isOggi ? 'today-cell' : ''}`;
             cell.setAttribute("onclick", `window.apriModaleConData('${dataIso}')`);
 
             let htmlImpegni = "";
@@ -453,7 +466,7 @@ async function caricaImpegniMese() {
             });
 
             cell.innerHTML = `
-                <div class="cell-header ${isDomenica ? 'domenica-text' : ''}">
+                <div class="cell-header ${isDomenica ? 'domenica-text' : ''} ${isOggi ? 'today-header' : ''}">
                     <span>${d.getDate()}</span>
                 </div>
                 <div class="cell-impegni-list">
