@@ -1,26 +1,52 @@
 import { db } from "../firebase-config.js";
-import { collection, getDocs, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+let scadenzeCaricate = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
   await caricaScadenze();
 
-  // Gestione Modale Pop-up
+  // Gestione Modale Pop-up (Nuova o Modifica)
   const modal = document.getElementById("modal-scadenza");
   const openBtn = document.getElementById("open-modal-btn");
   const closeBtn = document.getElementById("close-modal-btn");
   const cancelBtn = document.getElementById("cancel-modal-btn");
   const formScadenza = document.getElementById("form-scadenza");
+  const modalTitle = document.getElementById("modal-scadenza-title");
+  const idEditInput = document.getElementById("scadenza-id-edit");
+  const submitBtn = document.getElementById("btn-salva-scadenza");
 
-  function toggleModal(open) {
-    if (modal) {
-      if (open) {
-        modal.classList.add("active");
+  function toggleModal(open, scadenzaEdit = null) {
+    if (!modal) return;
+
+    if (open) {
+      modal.classList.add("active");
+      if (scadenzaEdit) {
+        if (modalTitle) modalTitle.textContent = "Modifica Scadenza";
+        if (submitBtn) submitBtn.textContent = "Salva Modifiche";
+        if (idEditInput) idEditInput.value = scadenzaEdit.id;
+        document.getElementById("titolo").value = scadenzaEdit.titolo || "";
+        document.getElementById("importo").value = scadenzaEdit.importo ?? "";
+        document.getElementById("data").value = scadenzaEdit.data || "";
       } else {
-        modal.classList.remove("active");
+        if (modalTitle) modalTitle.textContent = "Nuova Scadenza";
+        if (submitBtn) submitBtn.textContent = "Salva Scadenza";
+        if (idEditInput) idEditInput.value = "";
         if (formScadenza) formScadenza.reset();
       }
+    } else {
+      modal.classList.remove("active");
+      if (formScadenza) formScadenza.reset();
+      if (idEditInput) idEditInput.value = "";
+      if (modalTitle) modalTitle.textContent = "Nuova Scadenza";
+      if (submitBtn) submitBtn.textContent = "Salva Scadenza";
     }
   }
+
+  window.apriModificaScadenza = (id) => {
+    const trovata = scadenzeCaricate.find(s => s.id === id);
+    if (trovata) toggleModal(true, trovata);
+  };
 
   if (openBtn) openBtn.addEventListener("click", () => toggleModal(true));
   if (closeBtn) closeBtn.addEventListener("click", () => toggleModal(false));
@@ -31,25 +57,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Salvataggio Nuova Scadenza
+  // Salvataggio Nuova o Modifica Scadenza su Firestore
   if (formScadenza) {
     formScadenza.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const idEdit = idEditInput ? idEditInput.value : "";
       const titolo = document.getElementById("titolo").value.trim();
       const importo = parseFloat(document.getElementById("importo").value);
       const data = document.getElementById("data").value;
-      const creatore = localStorage.getItem("sitoFamiglia_user") || "Famiglia";
-      const creatoIl = new Date().toISOString();
 
       try {
-        await addDoc(collection(db, "scadenze"), {
-          titolo,
-          importo,
-          data,
-          creatore,
-          creatoIl
-        });
+        if (idEdit) {
+          await updateDoc(doc(db, "scadenze", idEdit), {
+            titolo,
+            importo,
+            data
+          });
+        } else {
+          const creatore = localStorage.getItem("sitoFamiglia_user") || "Famiglia";
+          const creatoIl = new Date().toISOString();
+          await addDoc(collection(db, "scadenze"), {
+            titolo,
+            importo,
+            data,
+            creatore,
+            creatoIl
+          });
+        }
 
         toggleModal(false);
         await caricaScadenze();
@@ -127,6 +162,7 @@ async function caricaScadenze() {
   try {
     const snap = await getDocs(collection(db, "scadenze"));
     listaContainer.innerHTML = "";
+    scadenzeCaricate = [];
 
     if (snap.empty) {
       listaContainer.innerHTML = `<p style="color: #666;">Nessuna scadenza presente.</p>`;
@@ -157,6 +193,8 @@ async function caricaScadenze() {
         diffDays
       });
     });
+
+    scadenzeCaricate = scadenze;
 
     if (totaleImportoSpan) {
       totaleImportoSpan.textContent = `€ ${sommaTotale.toFixed(2)}`;
@@ -194,11 +232,24 @@ async function caricaScadenze() {
           <span class="scadenza-titolo">${item.titolo} € ${importoFormatted}</span>
           <span class="scadenza-dettaglio">${dataFormattata} (${item.creatore || 'Anonimo'}) - ${statoTesto}</span>
         </div>
-        <button class="btn-delete" data-id="${item.id}" title="Elimina scadenza">
-          <i class="fas fa-trash-alt"></i>
-        </button>
+        <div class="scadenza-actions" style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="btn-edit" data-id="${item.id}" title="Modifica scadenza" style="background: transparent; border: none; color: #2563eb; cursor: pointer; font-size: 1rem; padding: 6px;">
+            <i class="fas fa-pen"></i>
+          </button>
+          <button type="button" class="btn-delete" data-id="${item.id}" title="Elimina scadenza">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
       `;
       listaContainer.appendChild(li);
+    });
+
+    const editButtons = listaContainer.querySelectorAll(".btn-edit");
+    editButtons.forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.getAttribute("data-id");
+        window.apriModificaScadenza(id);
+      });
     });
 
     const deleteButtons = listaContainer.querySelectorAll(".btn-delete");
