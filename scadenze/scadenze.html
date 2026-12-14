@@ -37,11 +37,11 @@
 
   </div>
 
-  <!-- POP-UP (MODALE) AGGIUNGI SCADENZA CON OCR (FOTOCAMERA O GALLERIA) -->
+  <!-- POP-UP (MODALE) AGGIUNGI / MODIFICA SCADENZA CON OCR (FOTOCAMERA O GALLERIA) -->
   <div class="modal-overlay" id="modal-scadenza">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Nuova Scadenza</h3>
+        <h3 id="modal-scadenza-title">Nuova Scadenza</h3>
         <button class="modal-close" id="close-modal-btn">&times;</button>
       </div>
       <div class="modal-body">
@@ -57,6 +57,7 @@
         </div>
 
         <form id="form-scadenza" class="scadenza-form-modal">
+          <input type="hidden" id="scadenza-id-edit" value="">
           <div class="input-group">
             <label for="titolo">Titolo / Descrizione</label>
             <input type="text" id="titolo" required placeholder="Es. Bolletta Luce, Klarna...">
@@ -71,7 +72,7 @@
           </div>
           <div class="modal-buttons">
             <button type="button" class="btn-secondary" id="cancel-modal-btn">Annulla</button>
-            <button type="submit" class="btn-primary">Salva Scadenza</button>
+            <button type="submit" class="btn-primary" id="btn-salva-scadenza">Salva Scadenza</button>
           </div>
         </form>
       </div>
