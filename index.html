@@ -3,111 +3,434 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Impegni - Sito Famiglia</title>
+  <title>Sito Famiglia</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="stile-impegni.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* BARRA SUPERIORE */
+    .top-navbar {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-menu-toggle {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .current-user-badge {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .btn-logout {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* MENU LATERALE */
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 950;
+      display: none;
+    }
+
+    .side-drawer-backdrop.open {
+      display: block;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: -260px;
+      width: 250px;
+      height: 100%;
+      background-color: #0f172a;
+      color: #ffffff;
+      z-index: 960;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: left 0.22s ease;
+    }
+
+    .side-drawer.open {
+      left: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .nav-item-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item-btn:hover,
+    .nav-item-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* AREA CONTENUTO */
+    #content-area {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .home-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .home-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .home-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .home-card p {
+      font-size: 0.88rem;
+      color: #475569;
+    }
+
+    /* MODALE CAMBIO UTENTE */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+      padding: 16px;
+    }
+
+    .login-overlay.active {
+      display: flex;
+    }
+
+    .login-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .login-box h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .login-box button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* FIRMA IN BASSO */
+    .app-footer {
+      text-align: center;
+      padding: 14px 10px;
+      margin-top: auto;
+    }
+
+    .firma-stecca {
+      font-size: 15px;
+      font-weight: 700;
+      font-style: italic;
+      color: #0000ff;
+    }
+  </style>
 </head>
 <body>
 
-  <div class="main-container">
-
-    <!-- BARRA NAVIGAZIONE MESE FISSA IN ALTO -->
-    <div class="week-nav-bar">
-      <button class="btn-nav-week" id="prev-week-btn" title="Mese Precedente">
-        <i class="fas fa-chevron-left"></i> Prec
+  <header class="top-navbar">
+    <div class="nav-left">
+      <button type="button" class="btn-menu-toggle" id="btn-toggle-menu" aria-label="Apri menu">
+        <i class="fa-solid fa-bars"></i>
       </button>
-      <div class="week-center-group">
-        <div class="week-label" id="week-range-label">Caricamento...</div>
-        <button class="btn-oggi-week" id="today-week-btn" title="Torna al mese corrente">Oggi</button>
-      </div>
-      <button class="btn-nav-week" id="next-week-btn" title="Mese Successivo">
-        Succ <i class="fas fa-chevron-right"></i>
+      <a href="#home" class="brand-title" id="brand-home-link">
+        <i class="fa-solid fa-house"></i> Sito Famiglia
+      </a>
+    </div>
+    <div class="nav-right">
+      <span class="current-user-badge" id="current-user-label">Utente</span>
+      <button type="button" class="btn-logout" id="btn-cambio-utente">
+        <i class="fa-solid fa-right-from-bracket"></i> Esci
       </button>
     </div>
+  </header>
 
-    <!-- GRIGLIA MENSILE -->
-    <div class="days-container" id="days-container">
-      <!-- Generato dinamicamente via JS -->
+  <div class="side-drawer-backdrop" id="drawer-backdrop"></div>
+  <nav class="side-drawer" id="side-drawer" aria-label="Menu sezioni">
+    <div class="drawer-header">
+      <span>Sezioni</span>
+      <button type="button" class="drawer-close" id="btn-close-drawer">&times;</button>
     </div>
+    <button type="button" class="nav-item-btn active" data-section="home">
+      <i class="fa-solid fa-house"></i> Home
+    </button>
+    <button type="button" class="nav-item-btn" data-section="impegni">
+      <i class="fa-solid fa-calendar-days"></i> Impegni
+    </button>
+    <button type="button" class="nav-item-btn" data-section="ricette">
+      <i class="fa-solid fa-utensils"></i> Ricette
+    </button>
+  </nav>
 
-  </div>
+  <main id="content-area">
+    <!-- Contenuto caricato dinamicamente -->
+  </main>
 
-  <!-- POP-UP (MODALE) NUOVO / MODIFICA IMPEGNO -->
-  <div class="modal-overlay" id="modal-impegno">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modal-form-title">Nuovo Impegno</h3>
-        <button class="modal-close" id="close-modal-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <form id="form-impegno" class="impegno-form-modal">
-          <input type="hidden" id="impegno-id-edit" value="">
-          <div class="input-group">
-            <label for="titolo">Titolo Impegno</label>
-            <input type="text" id="titolo" required placeholder="Es. Visita medica, Riunione...">
-          </div>
-          <div class="input-group">
-            <label for="data">Data</label>
-            <input type="date" id="data" required>
-          </div>
-          <div class="input-row">
-            <div class="input-group">
-              <label for="oraInizio">Ora Inizio</label>
-              <input type="time" id="oraInizio" required>
-            </div>
-            <div class="input-group">
-              <label for="oraFine">Ora Fine</label>
-              <input type="time" id="oraFine" required>
-            </div>
-          </div>
-          <div class="modal-buttons">
-            <button type="button" class="btn-secondary" id="cancel-modal-btn">Annulla</button>
-            <button type="submit" class="btn-primary" id="btn-salva-impegno">Salva Impegno</button>
-          </div>
-        </form>
-      </div>
+  <div class="login-overlay" id="user-modal">
+    <div class="login-box">
+      <h3>Seleziona o inserisci il nome utente</h3>
+      <input type="text" id="input-username-modal" placeholder="Es. Paolo, Elena, Sara...">
+      <button type="button" id="btn-conferma-utente">Conferma</button>
     </div>
   </div>
 
-  <!-- POP-UP (MODALE) DETTAGLIO IMPEGNO -->
-  <div class="modal-overlay" id="modal-dettaglio">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="det-titolo-header">Dettaglio Impegno</h3>
-        <button class="modal-close" id="close-det-btn">&times;</button>
-      </div>
-      <div class="modal-body" style="gap: 10px;">
-        <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 0.95rem; font-weight: 400; color: #475569;">Titolo:</span>
-            <strong id="det-titolo" style="font-size: 1.08rem; font-weight: 700; color: #0f172a;">-</strong>
-            <span id="det-autore-inline" style="font-size: 0.95rem; font-weight: 500; color: #475569;"></span>
+  <footer class="app-footer">
+    <span class="firma-stecca">Created by STECCA</span>
+  </footer>
+
+  <script type="module">
+    import "./firebase-config.js";
+
+    const contentArea = document.getElementById("content-area");
+    const drawer = document.getElementById("side-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const userLabel = document.getElementById("current-user-label");
+    const userModal = document.getElementById("user-modal");
+    const userInput = document.getElementById("input-username-modal");
+
+    function getUtenteCorrente() {
+      return localStorage.getItem("sitoFamiglia_user") || "Paolo";
+    }
+
+    function aggiornaBadgeUtente() {
+      const nome = getUtenteCorrente();
+      userLabel.textContent = nome.charAt(0).toUpperCase() + nome.slice(1);
+    }
+
+    function apriDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function chiudiDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    function impostaBottoneAttivo(sezione) {
+      document.querySelectorAll(".nav-item-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-section") === sezione);
+      });
+    }
+
+    function renderHome() {
+      contentArea.innerHTML = `
+        <div class="home-cards">
+          <div class="home-card" id="card-vai-impegni">
+            <h3><i class="fa-solid fa-calendar-days"></i> Impegni</h3>
+            <p>Consulta e gestisci il calendario mensile degli impegni di famiglia.</p>
           </div>
-          <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 0.95rem; font-weight: 400; color: #475569;">Data:</span>
-            <strong id="det-data" style="font-size: 1.08rem; font-weight: 700; color: #0f172a;">-</strong>
-          </div>
-          <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 0.95rem; font-weight: 400; color: #475569;">Orario:</span>
-            <strong id="det-orario" style="font-size: 1.08rem; font-weight: 700; color: #0f172a;">-</strong>
+          <div class="home-card" id="card-vai-ricette">
+            <h3><i class="fa-solid fa-utensils"></i> Ricette</h3>
+            <p>Sfoglia, aggiungi, modifica e valuta le ricette salvate.</p>
           </div>
         </div>
+      `;
 
-        <button type="button" id="det-btn-calendario" style="width: 100%; background-color: #0f766e; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 6px;">
-          <i class="fas fa-calendar-plus"></i> Salva sul calendario
-        </button>
+      document.getElementById("card-vai-impegni").addEventListener("click", () => caricaSezione("impegni"));
+      document.getElementById("card-vai-ricette").addEventListener("click", () => caricaSezione("ricette"));
+    }
 
-        <div class="modal-buttons" style="justify-content: space-between; margin-top: 6px;">
-          <button type="button" class="btn-danger" id="det-btn-elimina" style="background-color: #dc2626; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem;">Elimina</button>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn-secondary" id="det-btn-chiudi">Chiudi</button>
-            <button type="button" class="btn-primary" id="det-btn-modifica">Modifica</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    async function caricaSezione(sezione) {
+      impostaBottoneAttivo(sezione);
+      chiudiDrawer();
 
-  <script type="module" src="impegni.js"></script>
+      if (sezione === "home") {
+        renderHome();
+        return;
+      }
+
+      if (sezione === "ricette") {
+        contentArea.innerHTML = `<div id="ricette-content-root" class="ricette-container"></div>`;
+        try {
+          const mod = await import("./ricette/ricette.js");
+          if (typeof mod.initRicetteSection === "function") {
+            await mod.initRicetteSection(document.getElementById("ricette-content-root"));
+          }
+        } catch (err) {
+          console.error("Errore caricamento sezione ricette:", err);
+          contentArea.innerHTML = `<p style="color:#dc2626; padding:12px;">Impossibile caricare la sezione Ricette.</p>`;
+        }
+        return;
+      }
+
+      if (sezione === "impegni") {
+        contentArea.innerHTML = `
+          <iframe src="./impegni/impegni.html" style="width:100%; min-height:80vh; border:none; border-radius:10px; background:#fff;"></iframe>
+        `;
+      }
+    }
+
+    document.getElementById("btn-toggle-menu").addEventListener("click", apriDrawer);
+    document.getElementById("btn-close-drawer").addEventListener("click", chiudiDrawer);
+    backdrop.addEventListener("click", chiudiDrawer);
+    document.getElementById("brand-home-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      caricaSezione("home");
+    });
+
+    document.querySelectorAll(".nav-item-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        caricaSezione(btn.getAttribute("data-section"));
+      });
+    });
+
+    document.getElementById("btn-cambio-utente").addEventListener("click", () => {
+      userInput.value = getUtenteCorrente();
+      userModal.classList.add("active");
+      userInput.focus();
+    });
+
+    document.getElementById("btn-conferma-utente").addEventListener("click", () => {
+      const nuovoNome = userInput.value.trim();
+      if (nuovoNome) {
+        localStorage.setItem("sitoFamiglia_user", nuovoNome);
+        aggiornaBadgeUtente();
+      }
+      userModal.classList.remove("active");
+    });
+
+    aggiornaBadgeUtente();
+    renderHome();
+  </script>
 </body>
 </html>
