@@ -2,7 +2,11 @@ import { db } from "../firebase-config.js";
 import { 
     collection, getDocs, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp 
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { 
+    getStorage, ref, uploadBytes, getDownloadURL 
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
+const storage = getStorage(db.app);
 let listaMedia = [];
 
 // Funzione principale di inizializzazione della sezione Foto & Video
@@ -120,7 +124,7 @@ function disegnaGrigliaMedia(arrayMedia) {
     // Eventi click per eliminare
     gridGallery.querySelectorAll('.btn-delete-media').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-            e.stopPropagation(); // Evita di aprire la modale di visualizzazione
+            e.stopPropagation();
             const idMedia = e.currentTarget.getAttribute('data-id');
             if (confirm("Sei sicuro di voler eliminare questo elemento?")) {
                 try {
@@ -137,7 +141,6 @@ function disegnaGrigliaMedia(arrayMedia) {
     // Eventi click sulla card per ingrandire l'immagine/video
     gridGallery.querySelectorAll('.media-card-item').forEach(card => {
         card.addEventListener('click', (e) => {
-            // Se clicca sul cestino non fa nulla
             if (e.target.closest('.btn-delete-media')) return;
             const idMedia = card.getAttribute('data-id');
             const mediaObj = listaMedia.find(m => m.id === idMedia);
@@ -155,14 +158,14 @@ function filtrzaEMostraMedia(filtro) {
     disegnaGrigliaMedia(filtrati);
 }
 
-// MODALE PER CARICARE UN NUOVO MEDIA
+// MODALE PER CARICARE UN NUOVO MEDIA DA MEMORIA TELEFONO O URL
 function apriModaleCaricamento(nomeUtente) {
     const modalId = 'modal-carica-media';
     const prev = document.getElementById(modalId);
     if (prev) prev.remove();
 
     const modalHtml = `
-        <div class="modal-overlay" id="${modalId}">
+        <div class="modal-overlay active" id="${modalId}">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 style="margin: 0; font-size: 1rem;"><i class="fa-solid fa-cloud-arrow-up"></i> Carica Foto o Video</h3>
@@ -170,8 +173,16 @@ function apriModaleCaricamento(nomeUtente) {
                 </div>
                 <form id="form-carica-media">
                     <div class="form-group">
-                        <label for="media-url">URL Immagine / Video</label>
-                        <input type="url" id="media-url" required placeholder="https://esempio.com/foto.jpg">
+                        <label>Scegli dalla memoria del telefono</label>
+                        <label for="media-file" class="file-upload-box">
+                            <div class="file-upload-icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <div class="file-upload-text" id="media-file-label">Tocca qui per scegliere foto o video</div>
+                        </label>
+                        <input type="file" id="media-file" accept="image/*,video/*" style="display: none;">
+                    </div>
+                    <div class="form-group">
+                        <label for="media-url">Oppure incolla URL Immagine / Video</label>
+                        <input type="url" id="media-url" placeholder="https://esempio.com/foto.jpg">
                     </div>
                     <div class="form-group">
                         <label for="media-categoria">Categoria / Titolo</label>
@@ -184,9 +195,10 @@ function apriModaleCaricamento(nomeUtente) {
                             <option value="video">Video</option>
                         </select>
                     </div>
-                    <div class="modal-buttons" style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px;">
+                    <div id="media-upload-status" style="font-size: 0.8rem; color: #2563eb; font-weight: 600; margin-bottom: 6px; display: none;"></div>
+                    <div class="modal-buttons" style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
                         <button type="button" class="btn-modal cancel" id="btn-cancel-modal">Annulla</button>
-                        <button type="submit" class="btn-modal save">Carica</button>
+                        <button type="submit" class="btn-modal save" id="btn-submit-media">Carica</button>
                     </div>
                 </form>
             </div>
@@ -196,23 +208,66 @@ function apriModaleCaricamento(nomeUtente) {
     document.body.insertAdjacentHTML('beforeend', modalHtml);
 
     const modalEl = document.getElementById(modalId);
+    const fileInput = document.getElementById('media-file');
+    const fileLabel = document.getElementById('media-file-label');
+    const tipoSelect = document.getElementById('media-tipo');
+    const statusEl = document.getElementById('media-upload-status');
+    const submitBtn = document.getElementById('btn-submit-media');
     const chiudi = () => modalEl.remove();
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) {
+            fileLabel.textContent = file.name;
+            if (file.type.startsWith('video/')) {
+                tipoSelect.value = 'video';
+            } else if (file.type.startsWith('image/')) {
+                tipoSelect.value = 'foto';
+            }
+        } else {
+            fileLabel.textContent = "Tocca qui per scegliere foto o video";
+        }
+    });
 
     modalEl.querySelector('#btn-close-modal').addEventListener('click', chiudi);
     modalEl.querySelector('#btn-cancel-modal').addEventListener('click', chiudi);
+    modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) chiudi();
+    });
 
     modalEl.querySelector('#form-carica-media').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const url = document.getElementById('media-url').value.trim();
+        const file = fileInput.files && fileInput.files[0];
+        let url = document.getElementById('media-url').value.trim();
         const categoria = document.getElementById('media-categoria').value.trim();
-        const tipo = document.getElementById('media-tipo').value;
+        const tipo = tipoSelect.value;
 
-        if (!url || !categoria) {
-            alert("Compella tutti i campi obbligatori.");
+        if (!categoria) {
+            alert("Inserisci la categoria o il titolo.");
+            return;
+        }
+
+        if (!file && !url) {
+            alert("Seleziona una foto/video dal telefono oppure inserisci un URL.");
             return;
         }
 
         try {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Caricamento...";
+
+            if (file) {
+                if (statusEl) {
+                    statusEl.style.display = "block";
+                    statusEl.textContent = "Caricamento file su Storage in corso...";
+                }
+                const nomeSicuro = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const percorsoStorage = `media/${Date.now()}_${nomeSicuro}`;
+                const storageRef = ref(storage, percorsoStorage);
+                await uploadBytes(storageRef, file);
+                url = await getDownloadURL(storageRef);
+            }
+
             await addDoc(collection(db, "media"), {
                 url: url,
                 categoria: categoria,
@@ -225,7 +280,10 @@ function apriModaleCaricamento(nomeUtente) {
             await recuperaMediaDaFirestore();
         } catch (err) {
             console.error("Errore salvataggio media:", err);
-            alert("Errore durante il salvataggio.");
+            alert("Errore durante il caricamento. Verifica che Firebase Storage sia attivo e configurato.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Carica";
+            if (statusEl) statusEl.style.display = "none";
         }
     });
 }
@@ -242,8 +300,8 @@ function apriModaleVisualizzazione(mediaObj) {
         : `<img src="${mediaObj.url}" alt="${mediaObj.categoria}" class="media-view-display" style="width:100%;">`;
 
     const modalHtml = `
-        <div class="modal-overlay" id="${modalId}">
-            <div class="modal-content" style="max-width: 550px; text-align: center;">
+        <div class="modal-overlay active" id="${modalId}">
+            <div class="modal-content" style="max-width: 520px; text-align: center;">
                 <div class="modal-header">
                     <h3 style="margin: 0; font-size: 0.95rem;">${mediaObj.categoria || 'Dettaglio'} (${mediaObj.creatore || 'Anonimo'})</h3>
                     <button class="btn-close-modal" id="btn-close-modal">&times;</button>
