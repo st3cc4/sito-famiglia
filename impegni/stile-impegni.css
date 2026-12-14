@@ -204,13 +204,13 @@ html, body {
 }
 
 .impegno-mini-card {
-    padding: 4px 6px;
+    padding: 4px 5px;
     border-radius: 4px;
     font-size: 0.78rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-left: 4px solid #2563eb;
+    border-left: 3px solid #2563eb;
     box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     width: 100%;
     cursor: pointer;
@@ -222,8 +222,8 @@ html, body {
 }
 
 .impegno-titolo {
-    font-weight: 700;
-    color: #1e293b;
+    font-weight: 500;
+    color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
