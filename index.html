@@ -4,433 +4,215 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sito Famiglia</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      height: 100vh;
+      background-color: #f0f2f5;
+      overflow: hidden;
     }
 
     /* BARRA SUPERIORE */
-    .top-navbar {
+    header.main-header {
       background-color: #1e293b;
-      color: #ffffff;
-      padding: 10px 14px;
+      color: white;
+      padding: 10px 20px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 900;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      z-index: 100;
+      height: 60px;
     }
 
-    .nav-left {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 15px;
     }
 
-    .btn-menu-toggle {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+    .menu-toggle-btn {
+      background: transparent;
+      color: white;
       border: none;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 1rem;
+      font-size: 1.3rem;
       cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .menu-toggle-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
     }
 
     .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #ffffff;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .nav-right {
+      font-size: 1.2rem;
+      font-weight: bold;
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .current-user-badge {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .btn-logout {
-      background-color: #dc2626;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
+    .user-section {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 15px;
     }
 
-    /* MENU LATERALE */
-    .side-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      z-index: 950;
-      display: none;
-    }
-
-    .side-drawer-backdrop.open {
-      display: block;
-    }
-
-    .side-drawer {
-      position: fixed;
-      top: 0;
-      left: -260px;
-      width: 250px;
-      height: 100%;
-      background-color: #0f172a;
-      color: #ffffff;
-      z-index: 960;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: left 0.22s ease;
-    }
-
-    .side-drawer.open {
-      left: 0;
-    }
-
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid #334155;
-      font-weight: 700;
-    }
-
-    .drawer-close {
-      background: none;
-      border: none;
-      color: #ffffff;
-      font-size: 1.4rem;
-      cursor: pointer;
-    }
-
-    .nav-item-btn {
-      background: none;
-      border: none;
-      color: #cbd5e1;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-item-btn:hover,
-    .nav-item-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
-
-    /* AREA CONTENUTO */
-    #content-area {
-      flex: 1;
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    .home-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .home-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .home-card h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #1e293b;
-    }
-
-    .home-card p {
-      font-size: 0.88rem;
-      color: #475569;
-    }
-
-    /* MODALE CAMBIO UTENTE */
-    .login-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1100;
-      padding: 16px;
-    }
-
-    .login-overlay.active {
-      display: flex;
-    }
-
-    .login-box {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 20px;
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .login-box h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .login-box input {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+    .user-info {
       font-size: 0.95rem;
     }
 
-    .login-box button {
-      background-color: #2563eb;
-      color: #ffffff;
+    .btn-logout {
+      background-color: #ef4444;
+      color: white;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
       cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
     }
 
-    /* FIRMA IN BASSO */
-    .app-footer {
-      text-align: center;
-      padding: 14px 10px;
-      margin-top: auto;
+    .btn-logout:hover {
+      background-color: #dc2626;
     }
 
-    .firma-stecca {
-      font-size: 15px;
-      font-weight: 700;
-      font-style: italic;
-      color: #0000ff;
+    /* LAYOUT PRINCIPALE */
+    .app-body {
+      display: flex;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* MENU LATERALE */
+    nav.sidebar {
+      width: 250px;
+      background-color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 15px 10px;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      z-index: 90;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      transform: translateX(-100%);
+    }
+
+    nav.sidebar.open {
+      transform: translateX(0);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .nav-btn.active {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    /* TELA CENTRALE */
+    main.canvas-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background-color: #f0f2f5;
+    }
+
+    iframe#tela-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
     }
   </style>
 </head>
 <body>
 
-  <header class="top-navbar">
-    <div class="nav-left">
-      <button type="button" class="btn-menu-toggle" id="btn-toggle-menu" aria-label="Apri menu">
-        <i class="fa-solid fa-bars"></i>
+  <!-- BARRA SUPERIORE -->
+  <header class="main-header">
+    <div class="header-left">
+      <button class="menu-toggle-btn" id="menu-toggle" title="Apri/Chiudi Menu">
+        <i class="fas fa-bars"></i>
       </button>
-      <a href="#home" class="brand-title" id="brand-home-link">
-        <i class="fa-solid fa-house"></i> Sito Famiglia
-      </a>
+      <div class="brand-title">
+        <i class="fas fa-home"></i> Sito Famiglia
+      </div>
     </div>
-    <div class="nav-right">
-      <span class="current-user-badge" id="current-user-label">Utente</span>
-      <button type="button" class="btn-logout" id="btn-cambio-utente">
-        <i class="fa-solid fa-right-from-bracket"></i> Esci
+    <div class="user-section">
+      <span class="user-info" id="logged-user-name">Utente</span>
+      <button class="btn-logout" id="btn-logout">
+        <i class="fas fa-sign-out-alt"></i> Esci
       </button>
     </div>
   </header>
 
-  <div class="side-drawer-backdrop" id="drawer-backdrop"></div>
-  <nav class="side-drawer" id="side-drawer" aria-label="Menu sezioni">
-    <div class="drawer-header">
-      <span>Sezioni</span>
-      <button type="button" class="drawer-close" id="btn-close-drawer">&times;</button>
-    </div>
-    <button type="button" class="nav-item-btn active" data-section="home">
-      <i class="fa-solid fa-house"></i> Home
-    </button>
-    <button type="button" class="nav-item-btn" data-section="impegni">
-      <i class="fa-solid fa-calendar-days"></i> Impegni
-    </button>
-    <button type="button" class="nav-item-btn" data-section="ricette">
-      <i class="fa-solid fa-utensils"></i> Ricette
-    </button>
-  </nav>
+  <!-- CONTENITORE SIDEBAR + TELA -->
+  <div class="app-body">
+    <nav class="sidebar" id="main-sidebar">
+      <button class="nav-btn active" data-page="home/home.html" data-nav="home">
+        <i class="fas fa-desktop"></i> Home
+      </button>
+      <button class="nav-btn" data-page="scadenze/scadenze.html" data-nav="scadenze" id="nav-scadenze">
+        <i class="fas fa-file-invoice-dollar"></i> Scadenze
+      </button>
+      <button class="nav-btn" data-page="impegni/impegni.html" data-nav="impegni" id="nav-impegni">
+        <i class="fas fa-calendar-alt"></i> Impegni
+      </button>
+      <button class="nav-btn" data-page="ricette/ricette.html" data-nav="ricette" id="nav-ricette">
+        <i class="fas fa-utensils"></i> Ricette
+      </button>
+      <button class="nav-btn" data-page="media/media.html" data-nav="media" id="nav-media">
+        <i class="fas fa-images"></i> Media
+      </button>
+      <button class="nav-btn" data-page="gestione-utenti/gestione-utenti.html" data-nav="utenti" id="nav-utenti" style="display: none;">
+        <i class="fas fa-users-cog"></i> Utenti
+      </button>
+      <button class="nav-btn" data-page="cambia-password/cambia-password.html" data-nav="passwords">
+        <i class="fas fa-key"></i> Passwords
+      </button>
+    </nav>
 
-  <main id="content-area">
-    <!-- Contenuto caricato dinamicamente -->
-  </main>
-
-  <div class="login-overlay" id="user-modal">
-    <div class="login-box">
-      <h3>Seleziona o inserisci il nome utente</h3>
-      <input type="text" id="input-username-modal" placeholder="Es. Paolo, Elena, Sara...">
-      <button type="button" id="btn-conferma-utente">Conferma</button>
-    </div>
+    <main class="canvas-container">
+      <iframe id="tela-iframe" src="home/home.html"></iframe>
+    </main>
   </div>
 
-  <footer class="app-footer">
-    <span class="firma-stecca">Created by STECCA</span>
-  </footer>
-
-  <script type="module">
-    import "./firebase-config.js";
-
-    const contentArea = document.getElementById("content-area");
-    const drawer = document.getElementById("side-drawer");
-    const backdrop = document.getElementById("drawer-backdrop");
-    const userLabel = document.getElementById("current-user-label");
-    const userModal = document.getElementById("user-modal");
-    const userInput = document.getElementById("input-username-modal");
-
-    function getUtenteCorrente() {
-      return localStorage.getItem("sitoFamiglia_user") || "Paolo";
-    }
-
-    function aggiornaBadgeUtente() {
-      const nome = getUtenteCorrente();
-      userLabel.textContent = nome.charAt(0).toUpperCase() + nome.slice(1);
-    }
-
-    function apriDrawer() {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
-    }
-
-    function chiudiDrawer() {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
-    }
-
-    function impostaBottoneAttivo(sezione) {
-      document.querySelectorAll(".nav-item-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-section") === sezione);
-      });
-    }
-
-    function renderHome() {
-      contentArea.innerHTML = `
-        <div class="home-cards">
-          <div class="home-card" id="card-vai-impegni">
-            <h3><i class="fa-solid fa-calendar-days"></i> Impegni</h3>
-            <p>Consulta e gestisci il calendario mensile degli impegni di famiglia.</p>
-          </div>
-          <div class="home-card" id="card-vai-ricette">
-            <h3><i class="fa-solid fa-utensils"></i> Ricette</h3>
-            <p>Sfoglia, aggiungi, modifica e valuta le ricette salvate.</p>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("card-vai-impegni").addEventListener("click", () => caricaSezione("impegni"));
-      document.getElementById("card-vai-ricette").addEventListener("click", () => caricaSezione("ricette"));
-    }
-
-    async function caricaSezione(sezione) {
-      impostaBottoneAttivo(sezione);
-      chiudiDrawer();
-
-      if (sezione === "home") {
-        renderHome();
-        return;
-      }
-
-      if (sezione === "ricette") {
-        contentArea.innerHTML = `<div id="ricette-content-root" class="ricette-container"></div>`;
-        try {
-          const mod = await import("./ricette/ricette.js");
-          if (typeof mod.initRicetteSection === "function") {
-            await mod.initRicetteSection(document.getElementById("ricette-content-root"));
-          }
-        } catch (err) {
-          console.error("Errore caricamento sezione ricette:", err);
-          contentArea.innerHTML = `<p style="color:#dc2626; padding:12px;">Impossibile caricare la sezione Ricette.</p>`;
-        }
-        return;
-      }
-
-      if (sezione === "impegni") {
-        contentArea.innerHTML = `
-          <iframe src="./impegni/impegni.html" style="width:100%; min-height:80vh; border:none; border-radius:10px; background:#fff;"></iframe>
-        `;
-      }
-    }
-
-    document.getElementById("btn-toggle-menu").addEventListener("click", apriDrawer);
-    document.getElementById("btn-close-drawer").addEventListener("click", chiudiDrawer);
-    backdrop.addEventListener("click", chiudiDrawer);
-    document.getElementById("brand-home-link").addEventListener("click", (e) => {
-      e.preventDefault();
-      caricaSezione("home");
-    });
-
-    document.querySelectorAll(".nav-item-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        caricaSezione(btn.getAttribute("data-section"));
-      });
-    });
-
-    document.getElementById("btn-cambio-utente").addEventListener("click", () => {
-      userInput.value = getUtenteCorrente();
-      userModal.classList.add("active");
-      userInput.focus();
-    });
-
-    document.getElementById("btn-conferma-utente").addEventListener("click", () => {
-      const nuovoNome = userInput.value.trim();
-      if (nuovoNome) {
-        localStorage.setItem("sitoFamiglia_user", nuovoNome);
-        aggiornaBadgeUtente();
-      }
-      userModal.classList.remove("active");
-    });
-
-    aggiornaBadgeUtente();
-    renderHome();
-  </script>
+  <script src="index.js"></script>
 </body>
 </html>
