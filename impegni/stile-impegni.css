@@ -34,6 +34,14 @@ html, body {
     border-radius: 8px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
+    gap: 6px;
+}
+
+.week-center-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .btn-nav-week {
@@ -53,6 +61,23 @@ html, body {
 
 .btn-nav-week:hover {
     background-color: #1d4ed8;
+}
+
+.btn-oggi-week {
+    background-color: #334155;
+    color: #ffffff;
+    border: 1px solid #475569;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-oggi-week:hover {
+    background-color: #2563eb;
+    border-color: #2563eb;
 }
 
 .week-label {
@@ -128,6 +153,17 @@ html, body {
     background-color: #fff5f5;
 }
 
+/* EVIDENZIAZIONE DATA ODIERNA */
+.calendar-cell.today-cell {
+    background-color: #eff6ff;
+    border: 2px solid #2563eb;
+    opacity: 1;
+}
+
+.calendar-cell.today-cell:hover {
+    background-color: #dbeafe;
+}
+
 .cell-header {
     display: flex;
     justify-content: center;
@@ -142,6 +178,19 @@ html, body {
 
 .cell-header.domenica-text {
     color: #ef4444;
+}
+
+.cell-header.today-header span {
+    background-color: #2563eb;
+    color: #ffffff;
+    border-radius: 50%;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 /* LISTA IMPEGNI STILE "BARRA PIENA" */
