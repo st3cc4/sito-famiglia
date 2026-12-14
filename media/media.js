@@ -43,13 +43,11 @@ async function caricaEDisegnaMedia(container) {
         </div>
     `;
 
-    // Pulsante per aprire la modale di caricamento
     const btnCarica = container.querySelector('#btn-carica-media');
     if (btnCarica) {
         btnCarica.addEventListener('click', () => apriModaleCaricamento(sessionNome));
     }
 
-    // Input di ricerca
     const inputSearch = container.querySelector('#search-media');
     if (inputSearch) {
         inputSearch.addEventListener('input', (e) => {
@@ -121,7 +119,6 @@ function disegnaGrigliaMedia(arrayMedia) {
         `;
     }).join('');
 
-    // Eventi click per eliminare
     gridGallery.querySelectorAll('.btn-delete-media').forEach(btn => {
         btn.addEventListener('click', async (e) => {
             e.stopPropagation();
@@ -138,7 +135,6 @@ function disegnaGrigliaMedia(arrayMedia) {
         });
     });
 
-    // Eventi click sulla card per ingrandire l'immagine/video
     gridGallery.querySelectorAll('.media-card-item').forEach(card => {
         card.addEventListener('click', (e) => {
             if (e.target.closest('.btn-delete-media')) return;
@@ -158,7 +154,7 @@ function filtrzaEMostraMedia(filtro) {
     disegnaGrigliaMedia(filtrati);
 }
 
-// MODALE PER CARICARE UN NUOVO MEDIA DA MEMORIA TELEFONO O URL
+// MODALE PER CARICARE UNO O PIÙ MEDIA DA MEMORIA TELEFONO O URL
 function apriModaleCaricamento(nomeUtente) {
     const modalId = 'modal-carica-media';
     const prev = document.getElementById(modalId);
@@ -173,12 +169,12 @@ function apriModaleCaricamento(nomeUtente) {
                 </div>
                 <form id="form-carica-media">
                     <div class="form-group">
-                        <label>Scegli dalla memoria del telefono</label>
+                        <label>Scegli dalla memoria del telefono (anche più file)</label>
                         <label for="media-file" class="file-upload-box">
                             <div class="file-upload-icon"><i class="fa-solid fa-folder-open"></i></div>
                             <div class="file-upload-text" id="media-file-label">Tocca qui per scegliere foto o video</div>
                         </label>
-                        <input type="file" id="media-file" accept="image/*,video/*" style="display: none;">
+                        <input type="file" id="media-file" accept="image/*,video/*" multiple style="display: none;">
                     </div>
                     <div class="form-group">
                         <label for="media-url">Oppure incolla URL Immagine / Video</label>
@@ -189,7 +185,7 @@ function apriModaleCaricamento(nomeUtente) {
                         <input type="text" id="media-categoria" required placeholder="Es. Vacanze, Maya, Compleanno">
                     </div>
                     <div class="form-group">
-                        <label for="media-tipo">Tipo</label>
+                        <label for="media-tipo">Tipo (se usi URL)</label>
                         <select id="media-tipo">
                             <option value="foto">Foto</option>
                             <option value="video">Video</option>
@@ -216,14 +212,14 @@ function apriModaleCaricamento(nomeUtente) {
     const chiudi = () => modalEl.remove();
 
     fileInput.addEventListener('change', () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (file) {
-            fileLabel.textContent = file.name;
-            if (file.type.startsWith('video/')) {
-                tipoSelect.value = 'video';
-            } else if (file.type.startsWith('image/')) {
-                tipoSelect.value = 'foto';
-            }
+        const files = Array.from(fileInput.files || []);
+        if (files.length === 1) {
+            fileLabel.textContent = files[0].name;
+            tipoSelect.value = files[0].type.startsWith('video/') ? 'video' : 'foto';
+        } else if (files.length > 1) {
+            fileLabel.textContent = `${files.length} file selezionati`;
+            const tuttiVideo = files.every(f => f.type.startsWith('video/'));
+            tipoSelect.value = tuttiVideo ? 'video' : 'foto';
         } else {
             fileLabel.textContent = "Tocca qui per scegliere foto o video";
         }
@@ -237,18 +233,18 @@ function apriModaleCaricamento(nomeUtente) {
 
     modalEl.querySelector('#form-carica-media').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const file = fileInput.files && fileInput.files[0];
-        let url = document.getElementById('media-url').value.trim();
+        const files = Array.from(fileInput.files || []);
+        const urlInserito = document.getElementById('media-url').value.trim();
         const categoria = document.getElementById('media-categoria').value.trim();
-        const tipo = tipoSelect.value;
+        const tipoSelezionato = tipoSelect.value;
 
         if (!categoria) {
             alert("Inserisci la categoria o il titolo.");
             return;
         }
 
-        if (!file && !url) {
-            alert("Seleziona una foto/video dal telefono oppure inserisci un URL.");
+        if (files.length === 0 && !urlInserito) {
+            alert("Seleziona una o più foto/video dal telefono oppure inserisci un URL.");
             return;
         }
 
@@ -256,25 +252,40 @@ function apriModaleCaricamento(nomeUtente) {
             submitBtn.disabled = true;
             submitBtn.textContent = "Caricamento...";
 
-            if (file) {
-                if (statusEl) {
-                    statusEl.style.display = "block";
-                    statusEl.textContent = "Caricamento file su Storage in corso...";
-                }
-                const nomeSicuro = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                const percorsoStorage = `media/${Date.now()}_${nomeSicuro}`;
-                const storageRef = ref(storage, percorsoStorage);
-                await uploadBytes(storageRef, file);
-                url = await getDownloadURL(storageRef);
-            }
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (statusEl) {
+                        statusEl.style.display = "block";
+                        statusEl.textContent = `Caricamento ${i + 1} di ${files.length} su Storage...`;
+                    }
 
-            await addDoc(collection(db, "media"), {
-                url: url,
-                categoria: categoria,
-                tipo: tipo,
-                creatore: nomeUtente,
-                dataCreazione: serverTimestamp()
-            });
+                    const nomeSicuro = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                    const percorsoStorage = `media/${Date.now()}_${i}_${nomeSicuro}`;
+                    const storageRef = ref(storage, percorsoStorage);
+                    await uploadBytes(storageRef, file);
+                    const downloadUrl = await getDownloadURL(storageRef);
+
+                    const tipoFile = file.type.startsWith('video/') ? 'video' : 'foto';
+                    const etichetta = files.length > 1 ? `${categoria} (${i + 1}/${files.length})` : categoria;
+
+                    await addDoc(collection(db, "media"), {
+                        url: downloadUrl,
+                        categoria: etichetta,
+                        tipo: tipoFile,
+                        creatore: nomeUtente,
+                        dataCreazione: serverTimestamp()
+                    });
+                }
+            } else {
+                await addDoc(collection(db, "media"), {
+                    url: urlInserito,
+                    categoria: categoria,
+                    tipo: tipoSelezionato,
+                    creatore: nomeUtente,
+                    dataCreazione: serverTimestamp()
+                });
+            }
 
             chiudi();
             await recuperaMediaDaFirestore();
